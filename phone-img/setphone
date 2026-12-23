@@ -1,0 +1,23 @@
+#!/bin/sh
+EXT=${1:-$(hostname | tr -dc "0-9")}
+MP=$(dirname "$(find /usr/lib -name g711.so | head -1)")
+mkdir -p /root/.baresip
+cat > /root/.baresip/config <<EOC
+module_path $MP
+module stdio.so
+module cons.so
+module g711.so
+module aufile.so
+module ausine.so
+module account.so
+module menu.so
+module contact.so
+audio_player aufile,/tmp/rx.wav
+audio_source ausine,440
+ausrc_srate 48000
+auplay_srate 48000
+ausrc_channels 2
+auplay_channels 2
+EOC
+echo "<sip:$EXT@192.168.30.10>;auth_pass=Pass$EXT;regint=60" > /root/.baresip/accounts
+echo "Telephone $EXT pret. Tape : phone"
